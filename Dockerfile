@@ -16,7 +16,7 @@ RUN curl --fail --show-error --location --retry 3 https://codeload.github.com/ar
  && mkdir source && tar -xzf source.tar.gz -C source --strip-components=1
 WORKDIR /tmp/source
 RUN sed -i '/#include <support\/events.h>/a #include <deque>' src/httpserver.cpp \
- && ./autogen.sh && ./configure --with-gui=no --without-miniupnpc --disable-zmq --disable-tests --disable-bench --with-incompatible-bdb \
+ && ./autogen.sh && ./configure --with-gui=no --without-miniupnpc --disable-zmq --disable-tests --disable-bench --with-incompatible-bdb --disable-maintainer-mode \
  && make -j$MAKE_JOBS && strip --strip-unneeded src/polcoind src/polcoin-cli src/polcoin-tx src/polcoin-wallet \
  && install -d /out/bin && install -m 0755 src/polcoind src/polcoin-cli src/polcoin-tx src/polcoin-wallet /out/bin/
 FROM --platform=linux/amd64 debian:bullseye-slim@sha256:70509c95d1857a3704c0a5d92ee2e0adac95f612a9386889d70760bfd7c1ebba
