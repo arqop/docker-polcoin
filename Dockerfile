@@ -15,6 +15,7 @@ RUN curl --fail --show-error --location --retry 3 https://codeload.github.com/ar
  && echo "$SOURCE_ARCHIVE_SHA256  source.tar.gz" | sha256sum --check --strict \
  && mkdir source && tar -xzf source.tar.gz -C source --strip-components=1
 WORKDIR /tmp/source
+RUN sed -i 's/gmtime_s(&ts, &time_val);/gmtime_r(\&time_val, \&ts);/g' src/util/time.cpp
 RUN sed -i '/#include <support\/events.h>/a #include <deque>' src/httpserver.cpp \
  && ./autogen.sh && ./configure --with-gui=no --without-miniupnpc --disable-zmq --disable-tests --disable-bench --with-incompatible-bdb --disable-maintainer-mode \
  && make -j$MAKE_JOBS && strip --strip-unneeded src/polcoind src/polcoin-cli src/polcoin-tx src/polcoin-wallet \
@@ -35,7 +36,7 @@ RUN sed -i 's|http://deb.debian.org/debian-security|http://archive.debian.org/de
 COPY --from=build /out/bin/ /usr/local/bin/
 COPY --from=build /tmp/source/COPYING /usr/share/doc/polcoin/COPYING
 RUN ldd /usr/local/bin/polcoind /usr/local/bin/polcoin-cli > /tmp/ldd && ! grep -F 'not found' /tmp/ldd \
- && /usr/local/bin/polcoind --version | grep -F "v$POLCOIN_VERSION" && rm /tmp/ldd
+ && /usr/local/bin/polcoind --version 2>&1 | grep -F "v$POLCOIN_VERSION" && rm /tmp/ldd
 WORKDIR /home/polcoin
 USER 10001:10001
 VOLUME ["/home/polcoin/.polcoin"]
