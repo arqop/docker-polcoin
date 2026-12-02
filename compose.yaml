@@ -1,0 +1,26 @@
+services:
+  polcoin-coind:
+    image: ghcr.io/arqop/polcoin:v1.18.0.15
+    platform: linux/amd64
+    restart: unless-stopped
+    stop_grace_period: 2m
+    cpus: 0.75
+    mem_limit: 2304m
+    user: "10001:10001"
+    command: ["-datadir=/home/polcoin/.polcoin", "-conf=/home/polcoin/.polcoin/polcoin.conf", "-daemon=0", "-printtoconsole"]
+    ports: ["9338:9338/tcp"]
+    volumes:
+      - type: bind
+        source: ./polcoin-data
+        target: /home/polcoin/.polcoin
+        bind: {create_host_path: false}
+    networks:
+      default:
+        aliases: [bolcoin-coind]
+    healthcheck:
+      test: ["CMD", "polcoin-cli", "-datadir=/home/polcoin/.polcoin", "-conf=/home/polcoin/.polcoin/polcoin.conf", "-rpcconnect=127.0.0.1", "getblockcount"]
+      interval: 30s
+      timeout: 10s
+      retries: 6
+      start_period: 2m
+    logging: {driver: local}
