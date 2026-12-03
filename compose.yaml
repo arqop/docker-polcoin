@@ -15,7 +15,7 @@ services:
         target: /home/polcoin/.polcoin
         bind: {create_host_path: false}
     networks:
-      default:
+      polcoin_rpc_backend:
         aliases: [bolcoin-coind]
     healthcheck:
       test: ["CMD", "polcoin-cli", "-datadir=/home/polcoin/.polcoin", "-conf=/home/polcoin/.polcoin/polcoin.conf", "-rpcconnect=127.0.0.1", "getblockcount"]
@@ -24,3 +24,11 @@ services:
       retries: 6
       start_period: 2m
     logging: {driver: local}
+
+networks:
+  polcoin_rpc_backend:
+    driver: bridge
+    enable_ipv6: true
+    ipam:
+      config:
+        - subnet: "10.240.40.0/24"
