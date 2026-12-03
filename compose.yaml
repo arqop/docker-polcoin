@@ -1,6 +1,6 @@
 services:
   polcoin-coind:
-    image: ghcr.io/arqop/polcoin:v1.18.0.15
+    image: ghcr.io/arqop/polcoin:v1.18.0.15-arqop1
     platform: linux/amd64
     restart: unless-stopped
     stop_grace_period: 2m
